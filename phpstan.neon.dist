@@ -4,7 +4,7 @@ parameters:
     - src
     - language-command.php
   scanDirectories:
-    - vendor/wp-cli/wp-cli/php
+    - vendor/fin-cli/fin-cli/php
   scanFiles:
     - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
   treatPhpDocTypesAsCertain: false

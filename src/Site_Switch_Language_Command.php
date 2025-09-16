@@ -1,6 +1,6 @@
 <?php
 
-class Site_Switch_Language_Command extends WP_CLI\CommandWithTranslation {
+class Site_Switch_Language_Command extends FIN_CLI\CommandWithTranslation {
 	protected $obj_type = 'core';
 
 	/**
@@ -13,10 +13,10 @@ class Site_Switch_Language_Command extends WP_CLI\CommandWithTranslation {
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     $ wp site switch-language ja
+	 *     $ fin site switch-language ja
 	 *     Success: Language activated.
 	 *
-	 * @throws WP_CLI\ExitException
+	 * @throws FIN_CLI\ExitException
 	 */
 	public function __invoke( $args, $assoc_args ) {
 		list( $language_code ) = $args;
@@ -24,7 +24,7 @@ class Site_Switch_Language_Command extends WP_CLI\CommandWithTranslation {
 		$available = $this->get_installed_languages();
 
 		if ( ! in_array( $language_code, $available, true ) ) {
-			WP_CLI::error( 'Language not installed.' );
+			FIN_CLI::error( 'Language not installed.' );
 		}
 
 		if ( 'en_US' === $language_code ) {
@@ -32,13 +32,13 @@ class Site_Switch_Language_Command extends WP_CLI\CommandWithTranslation {
 		}
 
 		if ( get_locale() === $language_code ) {
-			WP_CLI::warning( "Language '{$language_code}' already active." );
+			FIN_CLI::warning( "Language '{$language_code}' already active." );
 
 			return;
 		}
 
-		update_option( 'WPLANG', $language_code );
+		update_option( 'FINLANG', $language_code );
 
-		WP_CLI::success( 'Language activated.' );
+		FIN_CLI::success( 'Language activated.' );
 	}
 }

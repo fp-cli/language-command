@@ -1,13 +1,13 @@
 <?php
 
-namespace WP_CLI;
+namespace FIN_CLI;
 
-use WP_CLI;
+use FIN_CLI;
 
 /**
  * A Language Pack Upgrader class that caches the download, and uses cached if available
  *
- * @package wp-cli
+ * @package fin-cli
  */
 class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 	/**
@@ -56,7 +56,7 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 	 *                                 existing local file, it will be returned untouched.
 	 * @param bool   $check_signatures Whether to validate file signatures. Default false.
 	 * @param array  $hook_extra       Extra arguments to pass to the filter hooks. Default empty array.
-	 * @return string|\WP_Error The full path to the downloaded package file, or a WP_Error object.
+	 * @return string|\FIN_Error The full path to the downloaded package file, or a FIN_Error object.
 	 */
 	public function download_package( $package, $check_signatures = false, $hook_extra = [] ) {
 
@@ -66,12 +66,12 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 		 * @since 3.7.0
 		 * @since 5.5.0 Added the `$hook_extra` parameter.
 		 *
-		 * @param false|string|\WP_Error $reply      Whether to bail without returning the package. Default is false.
+		 * @param false|string|\FIN_Error $reply      Whether to bail without returning the package. Default is false.
 		 * @param string                 $package    The package file name.
-		 * @param \WP_Upgrader           $upgrader   The WP_Upgrader instance.
+		 * @param \FIN_Upgrader           $upgrader   The FIN_Upgrader instance.
 		 * @param array                  $hook_extra Extra arguments passed to hooked filters.
 		 *
-		 * @phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using WP native hook.
+		 * @phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using FIN native hook.
 		 */
 		$reply = apply_filters( 'upgrader_pre_download', false, $package, $this, $hook_extra );
 		// phpcs:enable
@@ -86,7 +86,7 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 		}
 
 		if ( empty( $package ) ) {
-			return new \WP_Error( 'no_package', $this->strings['no_package'] );
+			return new \FIN_Error( 'no_package', $this->strings['no_package'] );
 		}
 
 		$language_update = $this->skin->language_update;
@@ -97,9 +97,9 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 		$language        = $language_update->language;
 		$ext             = pathinfo( $package, PATHINFO_EXTENSION );
 
-		$temp = \WP_CLI\Utils\get_temp_dir() . uniqid( 'wp_' ) . '.' . $ext;
+		$temp = \FIN_CLI\Utils\get_temp_dir() . uniqid( 'fin_' ) . '.' . $ext;
 
-		$cache     = WP_CLI::get_cache();
+		$cache     = FIN_CLI::get_cache();
 		$cache_key = "translation/{$type}-{$slug}-{$version}-{$language}-{$updated}.{$ext}";
 
 		/**
@@ -108,7 +108,7 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 		$cache_file = $cache->has( $cache_key );
 
 		if ( $cache_file ) {
-			WP_CLI::log( "Using cached file '$cache_file'..." );
+			FIN_CLI::log( "Using cached file '$cache_file'..." );
 			copy( $cache_file, $temp );
 			return $temp;
 		}
@@ -117,7 +117,7 @@ class LanguagePackUpgrader extends \Language_Pack_Upgrader {
 
 		$temp = download_url( $package, 600 ); // 10 minutes ought to be enough for everybody.
 
-		if ( is_wp_error( $temp ) ) {
+		if ( is_fin_error( $temp ) ) {
 			return $temp;
 		}
 

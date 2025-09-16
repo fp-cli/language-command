@@ -6,7 +6,7 @@
  * ## EXAMPLES
  *
  *     # Install the Dutch plugin language pack for Hello Dolly.
- *     $ wp language plugin install hello-dolly nl_NL
+ *     $ fin language plugin install hello-dolly nl_NL
  *     Downloading translation from https://downloads.wordpress.org/translation/plugin/hello-dolly/1.7.2/nl_NL.zip...
  *     Unpacking the update...
  *     Installing the latest version...
@@ -16,7 +16,7 @@
  *     Success: Installed 1 of 1 languages.
  *
  *     # Uninstall the Dutch plugin language pack for Hello Dolly.
- *     $ wp language plugin uninstall hello-dolly nl_NL
+ *     $ fin language plugin uninstall hello-dolly nl_NL
  *     Language 'nl_NL' for 'hello-dolly' uninstalled.
  *     +-------------+--------+-------------+
  *     | name        | locale | status      |
@@ -26,16 +26,16 @@
  *     Success: Uninstalled 1 of 1 languages.
  *
  *     # List installed plugin language packs for Hello Dolly.
- *     $ wp language plugin list hello-dolly --status=installed
+ *     $ fin language plugin list hello-dolly --status=installed
  *     +-------------+----------+--------------+-------------+-----------+--------+---------------------+
  *     | plugin      | language | english_name | native_name | status    | update | updated             |
  *     +-------------+----------+--------------+-------------+-----------+--------+---------------------+
  *     | hello-dolly | nl_NL    | Dutch        | Nederlands  | installed | none   | 2023-11-13 12:34:15 |
  *     +-------------+----------+--------------+-------------+-----------+--------+---------------------+
  *
- * @package wp-cli
+ * @package fin-cli
  */
-class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
+class Plugin_Language_Command extends FIN_CLI\CommandWithTranslation {
 	protected $obj_type = 'plugins';
 
 	protected $obj_fields = array(
@@ -94,7 +94,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # List available language packs for the plugin.
-	 *     $ wp language plugin list hello-dolly --fields=language,english_name,status
+	 *     $ fin language plugin list hello-dolly --fields=language,english_name,status
 	 *     +----------------+-------------------------+-------------+
 	 *     | language       | english_name            | status      |
 	 *     +----------------+-------------------------+-------------+
@@ -108,17 +108,17 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * @param array{all?: bool, field?: string, format: string, plugin?: string, language?: string, english_name?: string, native_name?: string, status?: string, update?: string, updated?: string} $assoc_args Associative arguments.
 	 */
 	public function list_( $args, $assoc_args ) {
-		$all = \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
+		$all = \FIN_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 
 		if ( ! $all && empty( $args ) ) {
-			WP_CLI::error( 'Please specify one or more plugins, or use --all.' );
+			FIN_CLI::error( 'Please specify one or more plugins, or use --all.' );
 		}
 
 		if ( $all ) {
-			$args = array_map( '\WP_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
+			$args = array_map( '\FIN_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
 
 			if ( empty( $args ) ) {
-				WP_CLI::success( 'No plugins installed.' );
+				FIN_CLI::success( 'No plugins installed.' );
 				return;
 			}
 		}
@@ -127,11 +127,11 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		$current_locale = get_locale();
 
 		$translations = array();
-		$plugins      = new \WP_CLI\Fetchers\Plugin();
+		$plugins      = new \FIN_CLI\Fetchers\Plugin();
 
 		foreach ( $args as $plugin ) {
 			if ( ! $plugins->get( $plugin ) ) {
-				WP_CLI::warning( "Plugin '{$plugin}' not found." );
+				FIN_CLI::warning( "Plugin '{$plugin}' not found." );
 				continue;
 			}
 
@@ -151,7 +151,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 					'type'     => 'plugin',
 					'slug'     => $plugin,
 				);
-				$update      = wp_list_filter( $updates, $filter_args );
+				$update      = fin_list_filter( $updates, $filter_args );
 
 				$translation['update'] = $update ? 'available' : 'none';
 
@@ -186,7 +186,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Check whether the German language is installed for Akismet; exit status 0 if installed, otherwise 1.
-	 *     $ wp language plugin is-installed akismet de_DE
+	 *     $ fin language plugin is-installed akismet de_DE
 	 *     $ echo $?
 	 *     1
 	 *
@@ -202,11 +202,11 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 
 		foreach ( $language_codes as $language_code ) {
 			if ( ! in_array( $language_code, $available, true ) ) {
-				\WP_CLI::halt( 1 );
+				\FIN_CLI::halt( 1 );
 			}
 		}
 
-		\WP_CLI::halt( 0 );
+		\FIN_CLI::halt( 0 );
 	}
 
 	/**
@@ -239,7 +239,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Install the Japanese language for Akismet.
-	 *     $ wp language plugin install akismet ja
+	 *     $ fin language plugin install akismet ja
 	 *     Downloading translation from https://downloads.wordpress.org/translation/plugin/akismet/4.0.3/ja.zip...
 	 *     Unpacking the update...
 	 *     Installing the latest version...
@@ -254,10 +254,10 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * @param array{all?: bool, format: string} $assoc_args Associative arguments.
 	 */
 	public function install( $args, $assoc_args ) {
-		$all = \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
+		$all = \FIN_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 
 		if ( ! $all && count( $args ) < 2 ) {
-			\WP_CLI::error( 'Please specify a plugin, or use --all.' );
+			\FIN_CLI::error( 'Please specify a plugin, or use --all.' );
 		}
 
 		if ( $all ) {
@@ -286,14 +286,14 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		foreach ( $language_codes as $language_code ) {
 
 			if ( in_array( $language_code, $available, true ) ) {
-				\WP_CLI::log( "Language '{$language_code}' already installed." );
+				\FIN_CLI::log( "Language '{$language_code}' already installed." );
 				++$skips;
 			} else {
 				$response = $this->download_language_pack( $language_code, $plugin );
 
-				if ( is_wp_error( $response ) ) {
-					\WP_CLI::warning( $response );
-					\WP_CLI::log( "Language '{$language_code}' not installed." );
+				if ( is_fin_error( $response ) ) {
+					\FIN_CLI::warning( $response );
+					\FIN_CLI::log( "Language '{$language_code}' not installed." );
 
 					// Skip if translation is not yet available.
 					if ( 'not_found' === $response->get_error_code() ) {
@@ -302,13 +302,13 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 						++$errors;
 					}
 				} else {
-					\WP_CLI::log( "Language '{$language_code}' installed." );
+					\FIN_CLI::log( "Language '{$language_code}' installed." );
 					++$successes;
 				}
 			}
 		}
 
-		\WP_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
+		\FIN_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
 	}
 
 	/**
@@ -326,12 +326,12 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		}
 
 		if ( in_array( $assoc_args['format'], array( 'json', 'csv' ), true ) ) {
-			$logger = new \WP_CLI\Loggers\Quiet();
-			\WP_CLI::set_logger( $logger );
+			$logger = new \FIN_CLI\Loggers\Quiet();
+			\FIN_CLI::set_logger( $logger );
 		}
 
 		if ( empty( $plugins ) ) {
-			\WP_CLI::success( 'No plugins installed.' );
+			\FIN_CLI::success( 'No plugins installed.' );
 			return;
 		}
 
@@ -343,7 +343,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		$errors    = 0;
 		$skips     = 0;
 		foreach ( $plugins as $plugin_path => $plugin_details ) {
-			$plugin_name = \WP_CLI\Utils\get_plugin_name( $plugin_path );
+			$plugin_name = \FIN_CLI\Utils\get_plugin_name( $plugin_path );
 
 			$available = $this->get_installed_languages( $plugin_name );
 
@@ -354,15 +354,15 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 				];
 
 				if ( in_array( $language_code, $available, true ) ) {
-					\WP_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' already installed." );
+					\FIN_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' already installed." );
 					$result['status'] = 'already installed';
 					++$skips;
 				} else {
 					$response = $this->download_language_pack( $language_code, $plugin_name );
 
-					if ( is_wp_error( $response ) ) {
-						\WP_CLI::warning( $response );
-						\WP_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' not installed." );
+					if ( is_fin_error( $response ) ) {
+						\FIN_CLI::warning( $response );
+						\FIN_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' not installed." );
 
 						if ( 'not_found' === $response->get_error_code() ) {
 							$result['status'] = 'not available';
@@ -372,7 +372,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 							++$errors;
 						}
 					} else {
-						\WP_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' installed." );
+						\FIN_CLI::log( "Language '{$language_code}' for '{$plugin_details['Name']}' installed." );
 						$result['status'] = 'installed';
 						++$successes;
 					}
@@ -383,10 +383,10 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		}
 
 		if ( 'summary' !== $assoc_args['format'] ) {
-			\WP_CLI\Utils\format_items( $assoc_args['format'], $results, array( 'name', 'locale', 'status' ) );
+			\FIN_CLI\Utils\format_items( $assoc_args['format'], $results, array( 'name', 'locale', 'status' ) );
 		}
 
-		\WP_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
+		\FIN_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
 	}
 
 	/**
@@ -417,7 +417,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Uninstall the Japanese plugin language pack for Hello Dolly.
-	 *     $ wp language plugin uninstall hello-dolly ja
+	 *     $ fin language plugin uninstall hello-dolly ja
 	 *     Language 'ja' for 'hello-dolly' uninstalled.
 	 *     +-------------+--------+-------------+
 	 *     | name        | locale | status      |
@@ -432,29 +432,29 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * @param array{all?: bool, format: string} $assoc_args Associative arguments.
 	 */
 	public function uninstall( $args, $assoc_args ) {
-		/** @var WP_Filesystem_Base $wp_filesystem */
-		global $wp_filesystem;
+		/** @var FIN_Filesystem_Base $fin_filesystem */
+		global $fin_filesystem;
 
 		if ( empty( $assoc_args['format'] ) ) {
 			$assoc_args['format'] = 'table';
 		}
 
 		if ( in_array( $assoc_args['format'], array( 'json', 'csv' ), true ) ) {
-			$logger = new \WP_CLI\Loggers\Quiet();
-			\WP_CLI::set_logger( $logger );
+			$logger = new \FIN_CLI\Loggers\Quiet();
+			\FIN_CLI::set_logger( $logger );
 		}
 
-		$all = \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
+		$all = \FIN_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 
 		if ( ! $all && count( $args ) < 2 ) {
-			\WP_CLI::error( 'Please specify one or more plugins, or use --all.' );
+			\FIN_CLI::error( 'Please specify one or more plugins, or use --all.' );
 		}
 
 		if ( $all ) {
-			$plugins = array_map( '\WP_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
+			$plugins = array_map( '\FIN_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
 
 			if ( empty( $plugins ) ) {
-				WP_CLI::success( 'No plugins installed.' );
+				FIN_CLI::success( 'No plugins installed.' );
 				return;
 			}
 		} else {
@@ -464,15 +464,15 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		$language_codes = (array) $args;
 		$current_locale = get_locale();
 
-		$dir   = WP_LANG_DIR . "/$this->obj_type";
+		$dir   = FIN_LANG_DIR . "/$this->obj_type";
 		$files = scandir( $dir );
 
 		if ( ! $files ) {
-			\WP_CLI::error( 'No files found in language directory.' );
+			\FIN_CLI::error( 'No files found in language directory.' );
 		}
 
-		// As of WP 4.0, no API for deleting a language pack
-		WP_Filesystem();
+		// As of FIN 4.0, no API for deleting a language pack
+		FIN_Filesystem();
 
 		$count = count( $plugins ) * count( $language_codes );
 
@@ -497,7 +497,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 
 				if ( ! in_array( $language_code, $available, true ) ) {
 					$result['status'] = 'not installed';
-					\WP_CLI::warning( "Language '{$language_code}' not installed." );
+					\FIN_CLI::warning( "Language '{$language_code}' not installed." );
 					if ( $all ) {
 						++$skips;
 					} else {
@@ -508,7 +508,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 				}
 
 				if ( $language_code === $current_locale ) {
-					\WP_CLI::warning( "The '{$language_code}' language is active." );
+					\FIN_CLI::warning( "The '{$language_code}' language is active." );
 					exit;
 				}
 
@@ -538,27 +538,27 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 
 					++$count_files_to_remove;
 
-					if ( $wp_filesystem->delete( $dir . '/' . $file ) ) {
+					if ( $fin_filesystem->delete( $dir . '/' . $file ) ) {
 						++$count_files_removed;
 					} else {
-						\WP_CLI::error( "Couldn't uninstall language: $language_code from plugin $plugin." );
+						\FIN_CLI::error( "Couldn't uninstall language: $language_code from plugin $plugin." );
 					}
 				}
 
 				if ( $count_files_to_remove === $count_files_removed ) {
 					$result['status'] = 'uninstalled';
 					++$successes;
-					\WP_CLI::log( "Language '{$language_code}' for '{$plugin}' uninstalled." );
+					\FIN_CLI::log( "Language '{$language_code}' for '{$plugin}' uninstalled." );
 				} elseif ( $count_files_removed ) {
-					\WP_CLI::log( "Language '{$language_code}' for '{$plugin}' partially uninstalled." );
+					\FIN_CLI::log( "Language '{$language_code}' for '{$plugin}' partially uninstalled." );
 					$result['status'] = 'partial uninstall';
 					++$errors;
 				} elseif ( $had_one_file ) { /* $count_files_removed == 0 */
-						\WP_CLI::log( "Couldn't uninstall language '{$language_code}' from plugin {$plugin}." );
+						\FIN_CLI::log( "Couldn't uninstall language '{$language_code}' from plugin {$plugin}." );
 						$result['status'] = 'failed to uninstall';
 						++$errors;
 				} else {
-					\WP_CLI::log( "Language '{$language_code}' for '{$plugin}' already uninstalled." );
+					\FIN_CLI::log( "Language '{$language_code}' for '{$plugin}' already uninstalled." );
 					$result['status'] = 'already uninstalled';
 					++$skips;
 				}
@@ -568,10 +568,10 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 		}
 
 		if ( 'summary' !== $assoc_args['format'] ) {
-			\WP_CLI\Utils\format_items( $assoc_args['format'], $results, array( 'name', 'locale', 'status' ) );
+			\FIN_CLI\Utils\format_items( $assoc_args['format'], $results, array( 'name', 'locale', 'status' ) );
 		}
 
-		\WP_CLI\Utils\report_batch_operation_results( 'language', 'uninstall', $count, $successes, $errors, $skips );
+		\FIN_CLI\Utils\report_batch_operation_results( 'language', 'uninstall', $count, $successes, $errors, $skips );
 	}
 
 	/**
@@ -591,7 +591,7 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Update all installed language packs for all plugins.
-	 *     $ wp language plugin update --all
+	 *     $ fin language plugin update --all
 	 *     Updating 'Japanese' translation for Akismet 3.1.11...
 	 *     Downloading translation from https://downloads.wordpress.org/translation/plugin/akismet/3.1.11/ja.zip...
 	 *     Translation updated successfully.
@@ -603,16 +603,16 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * @param array{'dry-run'?: bool, all?: bool} $assoc_args Associative arguments.
 	 */
 	public function update( $args, $assoc_args ) {
-		$all = \WP_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
+		$all = \FIN_CLI\Utils\get_flag_value( $assoc_args, 'all', false );
 
 		if ( ! $all && empty( $args ) ) {
-			WP_CLI::error( 'Please specify one or more plugins, or use --all.' );
+			FIN_CLI::error( 'Please specify one or more plugins, or use --all.' );
 		}
 
 		if ( $all ) {
-			$args = array_map( '\WP_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
+			$args = array_map( '\FIN_CLI\Utils\get_plugin_name', array_keys( $this->get_all_plugins() ) );
 			if ( empty( $args ) ) {
-				WP_CLI::success( 'No plugins installed.' );
+				FIN_CLI::success( 'No plugins installed.' );
 
 				return;
 			}
@@ -625,12 +625,12 @@ class Plugin_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * Gets all available plugins.
 	 *
 	 * Uses the same filter core uses in plugins.php to determine which plugins
-	 * should be available to manage through the WP_Plugins_List_Table class.
+	 * should be available to manage through the FIN_Plugins_List_Table class.
 	 *
 	 * @return array
 	 */
 	private function get_all_plugins() {
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using WP native hook.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Using FIN native hook.
 		return apply_filters( 'all_plugins', get_plugins() );
 	}
 }

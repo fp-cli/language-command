@@ -1,16 +1,16 @@
 <?php
 
-namespace WP_CLI;
+namespace FIN_CLI;
 
-use WP_CLI;
-use WP_CLI_Command;
+use FIN_CLI;
+use FIN_CLI_Command;
 
 /**
- * Base class for WP-CLI commands that deal with translations
+ * Base class for FIN-CLI commands that deal with translations
  *
- * @package wp-cli
+ * @package fin-cli
  */
-abstract class CommandWithTranslation extends WP_CLI_Command {
+abstract class CommandWithTranslation extends FIN_CLI_Command {
 	protected $obj_type;
 
 	protected $obj_fields;
@@ -32,7 +32,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 		$updates = $this->get_translation_updates();
 
 		if ( empty( $updates ) ) {
-			WP_CLI::success( 'Translations are up to date.' );
+			FIN_CLI::success( 'Translations are up to date.' );
 
 			return;
 		}
@@ -41,7 +41,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 			$args = array( null ); // Used for core.
 		}
 
-		$upgrader      = 'WP_CLI\\LanguagePackUpgrader';
+		$upgrader      = 'FIN_CLI\\LanguagePackUpgrader';
 		$results       = array();
 		$num_to_update = 0;
 
@@ -71,7 +71,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 					$plugin_data = array_shift( $plugins );
 					$name        = $plugin_data['Name'];
 				} elseif ( 'theme' === $update->type ) {
-					$theme_data = wp_get_theme( $update->slug );
+					$theme_data = fin_get_theme( $update->slug );
 					/**
 					 * @var string $name
 					 */
@@ -79,7 +79,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 				}
 
 				// Gets the translation data.
-				$translation = wp_list_filter( $all_languages, array( 'language' => $update->language ) );
+				$translation = fin_list_filter( $all_languages, array( 'language' => $update->language ) );
 				$translation = (object) reset( $translation );
 
 				$update->Type    = ucfirst( $update->type );
@@ -108,10 +108,10 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 			if ( ! Utils\get_flag_value( $assoc_args, 'dry-run' ) ) {
 				// Update translations.
 				foreach ( $available_updates as $update ) {
-					WP_CLI::line( "Updating '{$update->Language}' translation for {$update->Name} {$update->Version}..." );
+					FIN_CLI::line( "Updating '{$update->Language}' translation for {$update->Name} {$update->Version}..." );
 
 					/**
-					 * @var \WP_CLI\LanguagePackUpgrader $upgrader_instance
+					 * @var \FIN_CLI\LanguagePackUpgrader $upgrader_instance
 					 */
 					$upgrader_instance = Utils\get_upgrader( $upgrader );
 
@@ -126,11 +126,11 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 		if ( Utils\get_flag_value( $assoc_args, 'dry-run' ) ) {
 			$update_count = count( $updates );
 
-			WP_CLI::line(
+			FIN_CLI::line(
 				sprintf(
 					'Found %d translation %s that would be processed:',
 					$update_count,
-					WP_CLI\Utils\pluralize( 'update', $update_count )
+					FIN_CLI\Utils\pluralize( 'update', $update_count )
 				)
 			);
 
@@ -141,21 +141,21 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 
 		$num_updated = count( array_filter( $results ) );
 
-		$line = sprintf( "Updated $num_updated/$num_to_update %s.", WP_CLI\Utils\pluralize( 'translation', $num_updated ) );
+		$line = sprintf( "Updated $num_updated/$num_to_update %s.", FIN_CLI\Utils\pluralize( 'translation', $num_updated ) );
 
 		if ( $num_to_update === $num_updated ) {
-			WP_CLI::success( $line );
+			FIN_CLI::success( $line );
 		} elseif ( $num_updated > 0 ) {
-			WP_CLI::warning( $line );
+			FIN_CLI::warning( $line );
 		} else {
-			WP_CLI::error( $line );
+			FIN_CLI::error( $line );
 		}
 	}
 
 	/**
 	 * Get all updates available for all translations.
 	 *
-	 * @see wp_get_translation_updates()
+	 * @see fin_get_translation_updates()
 	 *
 	 * @return array
 	 */
@@ -170,9 +170,9 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 			case 'plugins':
 				add_filter( 'plugins_update_check_locales', $func );
 
-				wp_clean_plugins_cache();
+				fin_clean_plugins_cache();
 				// Check for Plugin translation updates.
-				wp_update_plugins();
+				fin_update_plugins();
 
 				remove_filter( 'plugins_update_check_locales', $func );
 
@@ -181,9 +181,9 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 			case 'themes':
 				add_filter( 'themes_update_check_locales', $func );
 
-				wp_clean_themes_cache();
+				fin_clean_themes_cache();
 				// Check for Theme translation updates.
-				wp_update_themes();
+				fin_update_themes();
 
 				remove_filter( 'themes_update_check_locales', $func );
 
@@ -193,7 +193,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 				delete_site_transient( 'update_core' );
 
 				// Check for Core translation updates.
-				wp_version_check();
+				fin_version_check();
 
 				$transient = 'update_core';
 				break;
@@ -220,11 +220,11 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 	/**
 	 * Download a language pack.
 	 *
-	 * @see wp_download_language_pack()
+	 * @see fin_download_language_pack()
 	 *
 	 * @param string $download Language code to download.
 	 * @param string $slug Plugin or theme slug. Not used for core.
-	 * @return string|\WP_Error Returns the language code if successfully downloaded, or a WP_Error object on failure.
+	 * @return string|\FIN_Error Returns the language code if successfully downloaded, or a FIN_Error object on failure.
 	 */
 	protected function download_language_pack( $download, $slug = null ) {
 		$translations        = $this->get_all_languages( $slug );
@@ -238,7 +238,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 		}
 
 		if ( ! $translation_to_load ) {
-			return new \WP_Error( 'not_found', $slug ? "Language '{$download}' for '{$slug}' not available." : "Language '{$download}' not available." );
+			return new \FIN_Error( 'not_found', $slug ? "Language '{$download}' for '{$slug}' not available." : "Language '{$download}' not available." );
 		}
 
 		$translation = (object) $translation_to_load;
@@ -250,10 +250,10 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 			$translation->slug = $slug;
 		}
 
-		$upgrader = 'WP_CLI\\LanguagePackUpgrader';
+		$upgrader = 'FIN_CLI\\LanguagePackUpgrader';
 
 		/**
-		 * @var \WP_CLI\LanguagePackUpgrader $upgrader_instance
+		 * @var \FIN_CLI\LanguagePackUpgrader $upgrader_instance
 		 */
 		$upgrader_instance = Utils\get_upgrader( $upgrader );
 
@@ -261,12 +261,12 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 		// @phpstan-ignore argument.type
 		$result = $upgrader_instance->upgrade( $translation, array( 'clear_update_cache' => false ) );
 
-		if ( is_wp_error( $result ) ) {
+		if ( is_fin_error( $result ) ) {
 			return $result;
 		}
 
 		if ( ! $result ) {
-			return new \WP_Error( 'not_installed', $slug ? "Could not install language '{$download}' for '{$slug}'." : "Could not install language '{$download}'." );
+			return new \FIN_Error( 'not_installed', $slug ? "Could not install language '{$download}' for '{$slug}'." : "Could not install language '{$download}'." );
 		}
 
 		return $translation->language;
@@ -283,7 +283,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 		/**
 		 * @var array<string, array<string, array<string, mixed>>> $available
 		 */
-		$available   = wp_get_installed_translations( $this->obj_type );
+		$available   = fin_get_installed_translations( $this->obj_type );
 		$available   = ! empty( $available[ $slug ] ) ? array_keys( $available[ $slug ] ) : array();
 		$available[] = 'en_US';
 
@@ -298,13 +298,13 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 	 * @return array<array{language: string, english_name: string, native_name: string, updated: string}>
 	 */
 	protected function get_all_languages( $slug = null ) {
-		require_once ABSPATH . '/wp-admin/includes/translation-install.php';
-		require ABSPATH . WPINC . '/version.php'; // Include an unmodified $wp_version
+		require_once ABSPATH . '/fin-admin/includes/translation-install.php';
+		require ABSPATH . FININC . '/version.php'; // Include an unmodified $fin_version
 
 		$args = array(
 			// False positive, because it's defined in version.php
 			// @phpstan-ignore variable.undefined
-			'version' => $wp_version,
+			'version' => $fin_version,
 		);
 
 		if ( $slug ) {
@@ -317,7 +317,7 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 					$args['version'] = $plugin_data['Version'];
 				}
 			} elseif ( 'themes' === $this->obj_type ) {
-				$theme_data = wp_get_theme( $slug );
+				$theme_data = fin_get_theme( $slug );
 				if ( isset( $theme_data['Version'] ) ) {
 					$args['version'] = $theme_data['Version'];
 				}
@@ -326,8 +326,8 @@ abstract class CommandWithTranslation extends WP_CLI_Command {
 
 		$response = translations_api( $this->obj_type, $args );
 
-		if ( is_wp_error( $response ) ) {
-			WP_CLI::error( $response );
+		if ( is_fin_error( $response ) ) {
+			FIN_CLI::error( $response );
 		}
 
 		$translations = ! empty( $response['translations'] ) ? $response['translations'] : array();

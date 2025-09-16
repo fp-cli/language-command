@@ -1,17 +1,17 @@
 Feature: Manage theme translation files for a WordPress install
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: Theme translation CRUD
-    Given a WP install
+    Given a FIN install
     And an empty cache
 
-    When I try `wp theme install twentyten`
+    When I try `fin theme install twentyten`
     Then STDOUT should not be empty
 
-    When I run `wp theme is-installed twentyten`
+    When I run `fin theme is-installed twentyten`
     Then the return code should be 0
 
-    When I run `wp language theme list twentyten --fields=language,english_name,status`
+    When I run `fin language theme list twentyten --fields=language,english_name,status`
     Then STDOUT should be a table containing rows:
       | language  | english_name            | status        |
       | cs_CZ     | Czech                   | uninstalled   |
@@ -19,7 +19,7 @@ Feature: Manage theme translation files for a WordPress install
       | en_US     | English (United States) | active        |
       | en_GB     | English (UK)            | uninstalled   |
 
-    When I try `wp language theme list not-a-theme --format=json`
+    When I try `fin language theme list not-a-theme --format=json`
     Then STDOUT should be:
       """
       []
@@ -29,35 +29,35 @@ Feature: Manage theme translation files for a WordPress install
       Warning: Theme 'not-a-theme' not found.
       """
 
-    When I try `wp language theme is-installed twentyten en_GB`
+    When I try `fin language theme is-installed twentyten en_GB`
     Then the return code should be 1
     And STDERR should be empty
 
-    When I try `wp language theme is-installed twentyten de_DE`
+    When I try `fin language theme is-installed twentyten de_DE`
     Then the return code should be 1
     And STDERR should be empty
 
-    When I run `wp language theme install twentyten en_GB`
-    Then the wp-content/languages/themes/twentyten-en_GB.po file should exist
+    When I run `fin language theme install twentyten en_GB`
+    Then the fin-content/languages/themes/twentyten-en_GB.po file should exist
     And STDOUT should contain:
       """
       Success: Installed 1 of 1 languages.
       """
     And STDERR should be empty
 
-    When I run `wp language theme install twentyten cs_CZ de_DE`
-    Then the wp-content/languages/themes/twentyten-cs_CZ.po file should exist
-    And the wp-content/languages/themes/twentyten-de_DE.po file should exist
+    When I run `fin language theme install twentyten cs_CZ de_DE`
+    Then the fin-content/languages/themes/twentyten-cs_CZ.po file should exist
+    And the fin-content/languages/themes/twentyten-de_DE.po file should exist
     And STDOUT should contain:
       """
       Success: Installed 2 of 2 languages.
       """
     And STDERR should be empty
 
-    When I try `wp language theme is-installed twentyten en_GB`
+    When I try `fin language theme is-installed twentyten en_GB`
     Then the return code should be 0
 
-    When I try `wp language theme is-installed twentyten de_DE`
+    When I try `fin language theme is-installed twentyten de_DE`
     Then the return code should be 0
 
     When I run `ls {SUITE_CACHE_DIR}/translation | grep theme-twentyten-`
@@ -70,7 +70,7 @@ Feature: Manage theme translation files for a WordPress install
       en_GB
       """
 
-    When I try `wp language theme install twentyten en_GB`
+    When I try `fin language theme install twentyten en_GB`
     Then STDERR should be empty
     And STDOUT should be:
       """
@@ -79,7 +79,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And the return code should be 0
 
-    When I run `wp language theme list twentyten --fields=language,english_name,status`
+    When I run `fin language theme list twentyten --fields=language,english_name,status`
     Then STDOUT should be a table containing rows:
       | language  | english_name            | status      |
       | cs_CZ     | Czech                   | installed   |
@@ -87,7 +87,7 @@ Feature: Manage theme translation files for a WordPress install
       | en_GB     | English (UK)            | installed   |
       | en_US     | English (United States) | active      |
 
-    When I run `wp language theme list twentyten --fields=language,english_name,update`
+    When I run `fin language theme list twentyten --fields=language,english_name,update`
     Then STDOUT should be a table containing rows:
       | language  | english_name            | update   |
       | cs_CZ     | Czech                   | none     |
@@ -95,26 +95,26 @@ Feature: Manage theme translation files for a WordPress install
       | en_GB     | English (UK)            | none     |
       | en_US     | English (United States) | none     |
 
-    When I run `wp language theme list twentyten --status=installed --format=count`
+    When I run `fin language theme list twentyten --status=installed --format=count`
     Then STDOUT should be:
       """
       3
       """
 
-    When I run `wp language theme update --all`
+    When I run `fin language theme update --all`
     Then STDOUT should contain:
       """
       Success: Translations are up to date.
       """
-    And the wp-content/languages/themes directory should exist
+    And the fin-content/languages/themes directory should exist
 
-    When I try `wp language core install en_GB --activate`
+    When I try `fin language core install en_GB --activate`
     Then STDOUT should contain:
       """
       Success: Language activated.
       """
 
-    When I run `wp language theme list twentyten --fields=language,english_name,status`
+    When I run `fin language theme list twentyten --fields=language,english_name,status`
     Then STDOUT should be a table containing rows:
       | language  | english_name            | status        |
       | cs_CZ     | Czech                   | installed     |
@@ -122,19 +122,19 @@ Feature: Manage theme translation files for a WordPress install
       | en_US     | English (United States) | installed     |
       | en_GB     | English (UK)            | active        |
 
-    When I run `wp language theme uninstall twentyten cs_CZ de_DE`
-    Then the wp-content/languages/themes/twentyten-cs_CZ.po file should not exist
-    And the wp-content/languages/themes/twentyten-cs_CZ.mo file should not exist
-    And the wp-content/languages/themes/twentyten-cs_CZ.l10n.php file should not exist
-    And the wp-content/languages/themes/twentyten-de_DE.po file should not exist
-    And the wp-content/languages/themes/twentyten-de_DE.mo file should not exist
-    And the wp-content/languages/themes/twentyten-de_DE.l10n.php file should not exist
+    When I run `fin language theme uninstall twentyten cs_CZ de_DE`
+    Then the fin-content/languages/themes/twentyten-cs_CZ.po file should not exist
+    And the fin-content/languages/themes/twentyten-cs_CZ.mo file should not exist
+    And the fin-content/languages/themes/twentyten-cs_CZ.l10n.php file should not exist
+    And the fin-content/languages/themes/twentyten-de_DE.po file should not exist
+    And the fin-content/languages/themes/twentyten-de_DE.mo file should not exist
+    And the fin-content/languages/themes/twentyten-de_DE.l10n.php file should not exist
       """
       Success: Language 'cs_CZ' for 'twentyten' uninstalled.
       Success: Language 'de_DE' for 'twentyten' uninstalled.
       """
 
-    When I try `wp language theme uninstall twentyten de_DE`
+    When I try `fin language theme uninstall twentyten de_DE`
     Then STDERR should contain:
       """
       Language 'de_DE' not installed.
@@ -145,7 +145,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And the return code should be 1
 
-    When I try `wp language theme install twentyten invalid_lang`
+    When I try `fin language theme install twentyten invalid_lang`
     Then STDERR should be:
       """
       Warning: Language 'invalid_lang' for 'twentyten' not available.
@@ -157,22 +157,22 @@ Feature: Manage theme translation files for a WordPress install
       """
     And the return code should be 0
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: Don't allow active language to be uninstalled
-    Given a WP install
+    Given a FIN install
 
-    When I run `wp language core install en_GB --activate`
+    When I run `fin language core install en_GB --activate`
     Then STDOUT should not be empty
 
-    When I run `wp language theme install twentyten en_GB`
-    Then the wp-content/languages/themes/twentyten-en_GB.po file should exist
+    When I run `fin language theme install twentyten en_GB`
+    Then the fin-content/languages/themes/twentyten-en_GB.po file should exist
     And STDOUT should contain:
       """
       Success: Installed 1 of 1 languages.
       """
     And STDERR should be empty
 
-    When I try `wp language theme uninstall twentyten en_GB`
+    When I try `fin language theme uninstall twentyten en_GB`
     Then STDERR should be:
       """
       Warning: The 'en_GB' language is active.
@@ -180,13 +180,13 @@ Feature: Manage theme translation files for a WordPress install
     And STDOUT should be empty
     And the return code should be 0
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: Not providing theme slugs should throw an error unless --all given
-    Given a WP install
-    And I run `wp theme path`
+    Given a FIN install
+    And I run `fin theme path`
     And save STDOUT as {THEME_DIR}
 
-    When I try `wp language theme list`
+    When I try `fin language theme list`
     Then the return code should be 1
     And STDERR should be:
       """
@@ -194,7 +194,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDOUT should be empty
 
-    When I try `wp language theme update`
+    When I try `fin language theme update`
     Then the return code should be 1
     And STDERR should be:
       """
@@ -202,7 +202,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDOUT should be empty
 
-    When I try `wp language theme uninstall de_DE`
+    When I try `fin language theme uninstall de_DE`
     Then the return code should be 1
     And STDERR should be:
       """
@@ -211,53 +211,53 @@ Feature: Manage theme translation files for a WordPress install
     And STDOUT should be empty
 
     Given an empty {THEME_DIR} directory
-    When I run `wp language theme list --all`
+    When I run `fin language theme list --all`
     Then STDOUT should be:
       """
       Success: No themes installed.
       """
 
-    When I run `wp language theme update --all`
+    When I run `fin language theme update --all`
     Then STDOUT should be:
       """
       Success: No themes installed.
       """
 
-    When I run `wp language theme uninstall de_DE --all`
+    When I run `fin language theme uninstall de_DE --all`
     Then STDOUT should be:
       """
       Success: No themes installed.
       """
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: Ensure correct language is installed for theme version
-    Given a WP install
+    Given a FIN install
     And an empty cache
-    And I run `wp theme install twentyseventeen --version=1.0 --force`
+    And I run `fin theme install twentyseventeen --version=1.0 --force`
 
-    When I run `wp language theme install twentyseventeen de_DE`
+    When I run `fin language theme install twentyseventeen de_DE`
     Then STDOUT should contain:
       """
       Downloading translation from https://downloads.wordpress.org/translation/theme/twentyseventeen/1.0/de_DE.zip
       """
 
-    When I run `wp theme install twentyseventeen --version=1.6 --force`
-    And I run `wp language theme update twentyseventeen`
+    When I run `fin theme install twentyseventeen --version=1.6 --force`
+    And I run `fin language theme update twentyseventeen`
     Then STDOUT should contain:
       """
       Downloading translation from https://downloads.wordpress.org/translation/theme/twentyseventeen/1.6/de_DE.zip
       """
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: Install translations for all installed themes
-    Given a WP install
-    And I run `wp theme path`
+    Given a FIN install
+    And I run `fin theme path`
     And save STDOUT as {THEME_DIR}
     And an empty {THEME_DIR} directory
-    And I run `wp theme install twentyseventeen --version=1.0 --force`
-    And I run `wp theme install twentysixteen --version=1.0 --force`
+    And I run `fin theme install twentyseventeen --version=1.0 --force`
+    And I run `fin theme install twentysixteen --version=1.0 --force`
 
-    When I try `wp language theme install de_DE`
+    When I try `fin language theme install de_DE`
     Then the return code should be 1
     And STDERR should be:
       """
@@ -265,7 +265,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDOUT should be empty
 
-    When I run `wp language theme install --all de_DE --format=csv`
+    When I run `fin language theme install --all de_DE --format=csv`
     Then the return code should be 0
     And STDOUT should be:
       """
@@ -275,7 +275,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDERR should be empty
 
-    When I run `wp language theme install --all de_DE --format=summary`
+    When I run `fin language theme install --all de_DE --format=summary`
     Then the return code should be 0
     And STDOUT should contain:
       """
@@ -283,7 +283,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDERR should be empty
 
-    When I run `wp language theme install --all de_DE invalid_lang --format=csv`
+    When I run `fin language theme install --all de_DE invalid_lang --format=csv`
     Then the return code should be 0
     And STDOUT should contain:
       """
@@ -295,7 +295,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDERR should be empty
 
-    When I run `wp language theme uninstall --all de_DE --format=csv`
+    When I run `fin language theme uninstall --all de_DE --format=csv`
     Then the return code should be 0
     And STDOUT should be:
       """
@@ -305,7 +305,7 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDERR should be empty
 
-    When I run `wp language theme uninstall --all de_DE --format=csv`
+    When I run `fin language theme uninstall --all de_DE --format=csv`
     Then the return code should be 0
     And STDOUT should be:
       """
@@ -315,14 +315,14 @@ Feature: Manage theme translation files for a WordPress install
       """
     And STDERR should be empty
 
-  @require-wp-4.0
+  @require-fin-4.0
   Scenario: List languages by multiple statuses
-    Given a WP install
+    Given a FIN install
     And an empty cache
-    And I run `wp theme install twentyten --force`
-    And I run `wp language theme install twentyten nl_NL`
+    And I run `fin theme install twentyten --force`
+    And I run `fin language theme install twentyten nl_NL`
 
-    When I run `wp language theme list twentyten --fields=language,status --status=active,installed`
+    When I run `fin language theme list twentyten --fields=language,status --status=active,installed`
     Then STDOUT should be a table containing rows:
       | language | status    |
       | en_US    | active    |

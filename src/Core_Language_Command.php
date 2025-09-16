@@ -6,7 +6,7 @@
  * ## EXAMPLES
  *
  *     # Install the Dutch core language pack.
- *     $ wp language core install nl_NL
+ *     $ fin language core install nl_NL
  *     Downloading translation from https://downloads.wordpress.org/translation/core/6.4.3/nl_NL.zip...
  *     Unpacking the update...
  *     Installing the latest version...
@@ -16,24 +16,24 @@
  *     Success: Installed 1 of 1 languages.
  *
  *     # Activate the Dutch core language pack.
- *     $ wp site switch-language nl_NL
+ *     $ fin site switch-language nl_NL
  *     Success: Language activated.
  *
  *     # Uninstall the Dutch core language pack.
- *     $ wp language core uninstall nl_NL
+ *     $ fin language core uninstall nl_NL
  *     Success: Language uninstalled.
  *
  *     # List installed core language packs.
- *     $ wp language core list --status=installed
+ *     $ fin language core list --status=installed
  *     +----------+--------------+-------------+-----------+-----------+---------------------+
  *     | language | english_name | native_name | status    | update    | updated             |
  *     +----------+--------------+-------------+-----------+-----------+---------------------+
  *     | nl_NL    | Dutch        | Nederlands  | installed | available | 2024-01-31 10:24:06 |
  *     +----------+--------------+-------------+-----------+-----------+---------------------+
  *
- * @package wp-cli
+ * @package fin-cli
  */
-class Core_Language_Command extends WP_CLI\CommandWithTranslation {
+class Core_Language_Command extends FIN_CLI\CommandWithTranslation {
 	protected $obj_type = 'core';
 
 	protected $obj_fields = array(
@@ -84,7 +84,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # List language,english_name,status fields of available languages.
-	 *     $ wp language core list --fields=language,english_name,status
+	 *     $ fin language core list --fields=language,english_name,status
 	 *     +----------------+-------------------------+-------------+
 	 *     | language       | english_name            | status      |
 	 *     +----------------+-------------------------+-------------+
@@ -115,7 +115,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 					$translation['status'] = 'active';
 				}
 
-				$update = wp_list_filter( $updates, array( 'language' => $translation['language'] ) );
+				$update = fin_list_filter( $updates, array( 'language' => $translation['language'] ) );
 				if ( $update ) {
 					$translation['update'] = 'available';
 				} else {
@@ -152,7 +152,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Check whether the German language is installed; exit status 0 if installed, otherwise 1.
-	 *     $ wp language core is-installed de_DE
+	 *     $ fin language core is-installed de_DE
 	 *     $ echo $?
 	 *     1
 	 *
@@ -164,9 +164,9 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 		list( $language_code ) = $args;
 		$available             = $this->get_installed_languages();
 		if ( in_array( $language_code, $available, true ) ) {
-			\WP_CLI::halt( 0 );
+			\FIN_CLI::halt( 0 );
 		} else {
-			\WP_CLI::halt( 1 );
+			\FIN_CLI::halt( 1 );
 		}
 	}
 
@@ -186,7 +186,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Install the Brazilian Portuguese language.
-	 *     $ wp language core install pt_BR
+	 *     $ fin language core install pt_BR
 	 *     Downloading translation from https://downloads.wordpress.org/translation/core/6.5/pt_BR.zip...
 	 *     Unpacking the update...
 	 *     Installing the latest version...
@@ -205,7 +205,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 		$count          = count( $language_codes );
 
 		if ( $count > 1 && in_array( true, $assoc_args, true ) ) {
-			WP_CLI::error( 'Only a single language can be active.' );
+			FIN_CLI::error( 'Only a single language can be active.' );
 		}
 
 		$available = $this->get_installed_languages();
@@ -216,14 +216,14 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 		foreach ( $language_codes as $language_code ) {
 
 			if ( in_array( $language_code, $available, true ) ) {
-				\WP_CLI::log( "Language '{$language_code}' already installed." );
+				\FIN_CLI::log( "Language '{$language_code}' already installed." );
 				++$skips;
 			} else {
 				$response = $this->download_language_pack( $language_code );
 
-				if ( is_wp_error( $response ) ) {
-					\WP_CLI::warning( $response );
-					\WP_CLI::log( "Language '{$language_code}' not installed." );
+				if ( is_fin_error( $response ) ) {
+					\FIN_CLI::warning( $response );
+					\FIN_CLI::log( "Language '{$language_code}' not installed." );
 
 					// Skip if translation is not yet available.
 					if ( 'not_found' === $response->get_error_code() ) {
@@ -232,17 +232,17 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 						++$errors;
 					}
 				} else {
-					\WP_CLI::log( "Language '{$language_code}' installed." );
+					\FIN_CLI::log( "Language '{$language_code}' installed." );
 					++$successes;
 				}
 			}
 
-			if ( WP_CLI\Utils\get_flag_value( $assoc_args, 'activate' ) ) {
+			if ( FIN_CLI\Utils\get_flag_value( $assoc_args, 'activate' ) ) {
 				$this->activate_language( $language_code );
 			}
 		}
 
-		\WP_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
+		\FIN_CLI\Utils\report_batch_operation_results( 'language', 'install', $count, $successes, $errors, $skips );
 	}
 
 	/**
@@ -256,21 +256,21 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Uninstall the Japanese core language pack.
-	 *     $ wp language core uninstall ja
+	 *     $ fin language core uninstall ja
 	 *     Success: Language uninstalled.
 	 *
 	 * @subcommand uninstall
-	 * @throws WP_CLI\ExitException
+	 * @throws FIN_CLI\ExitException
 	 *
 	 * @param string[] $args Positional arguments.
 	 */
 	public function uninstall( $args ) {
-		global $wp_filesystem;
+		global $fin_filesystem;
 
 		$dir   = 'core' === $this->obj_type ? '' : "/$this->obj_type";
-		$files = scandir( WP_LANG_DIR . $dir );
+		$files = scandir( FIN_LANG_DIR . $dir );
 		if ( ! $files ) {
-			WP_CLI::error( 'No files found in language directory.' );
+			FIN_CLI::error( 'No files found in language directory.' );
 		}
 
 		$language_codes = (array) $args;
@@ -281,11 +281,11 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 
 		foreach ( $language_codes as $language_code ) {
 			if ( ! in_array( $language_code, $available, true ) ) {
-				WP_CLI::error( 'Language not installed.' );
+				FIN_CLI::error( 'Language not installed.' );
 			}
 
 			if ( $language_code === $current_locale ) {
-				WP_CLI::warning( "The '{$language_code}' language is active." );
+				FIN_CLI::warning( "The '{$language_code}' language is active." );
 				exit;
 			}
 
@@ -304,8 +304,8 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 				"continents-cities-$language_code.l10n.php",
 			);
 
-			// As of WP 4.0, no API for deleting a language pack
-			WP_Filesystem();
+			// As of FIN 4.0, no API for deleting a language pack
+			FIN_Filesystem();
 			$deleted = false;
 			foreach ( $files as $file ) {
 				if ( '.' === $file[0] || is_dir( $file ) ) {
@@ -319,14 +319,14 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 					continue;
 				}
 
-				/** @var WP_Filesystem_Base $wp_filesystem */
-				$deleted = $wp_filesystem->delete( WP_LANG_DIR . $dir . '/' . $file );
+				/** @var FIN_Filesystem_Base $fin_filesystem */
+				$deleted = $fin_filesystem->delete( FIN_LANG_DIR . $dir . '/' . $file );
 			}
 
 			if ( $deleted ) {
-				WP_CLI::success( 'Language uninstalled.' );
+				FIN_CLI::success( 'Language uninstalled.' );
 			} else {
-				WP_CLI::error( "Couldn't uninstall language." );
+				FIN_CLI::error( "Couldn't uninstall language." );
 			}
 		}
 	}
@@ -342,7 +342,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Update installed core languages packs.
-	 *     $ wp language core update
+	 *     $ fin language core update
 	 *     Updating 'Japanese' translation for WordPress 6.4.3...
 	 *     Downloading translation from https://downloads.wordpress.org/translation/core/6.4.3/ja.zip...
 	 *     Translation updated successfully.
@@ -360,7 +360,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	/**
 	 * Activates a given language.
 	 *
-	 * **Warning: `wp language core activate` is deprecated. Use `wp site switch-language` instead.**
+	 * **Warning: `fin language core activate` is deprecated. Use `fin site switch-language` instead.**
 	 *
 	 * ## OPTIONS
 	 *
@@ -370,16 +370,16 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 	 * ## EXAMPLES
 	 *
 	 *     # Activate the given language.
-	 *     $ wp language core activate ja
+	 *     $ fin language core activate ja
 	 *     Success: Language activated.
 	 *
 	 * @subcommand activate
-	 * @throws WP_CLI\ExitException
+	 * @throws FIN_CLI\ExitException
 	 *
 	 * @param array{string} $args Positional arguments.
 	 */
 	public function activate( $args ) {
-		\WP_CLI::warning( 'This command is deprecated. use wp site switch-language instead' );
+		\FIN_CLI::warning( 'This command is deprecated. use fin site switch-language instead' );
 
 		list( $language_code ) = $args;
 
@@ -390,7 +390,7 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 		$available = $this->get_installed_languages();
 
 		if ( ! in_array( $language_code, $available, true ) ) {
-			WP_CLI::error( 'Language not installed.' );
+			FIN_CLI::error( 'Language not installed.' );
 		}
 
 		if ( 'en_US' === $language_code ) {
@@ -398,13 +398,13 @@ class Core_Language_Command extends WP_CLI\CommandWithTranslation {
 		}
 
 		if ( get_locale() === $language_code ) {
-			WP_CLI::warning( "Language '{$language_code}' already active." );
+			FIN_CLI::warning( "Language '{$language_code}' already active." );
 
 			return;
 		}
 
-		update_option( 'WPLANG', $language_code );
+		update_option( 'FINLANG', $language_code );
 
-		WP_CLI::success( 'Language activated.' );
+		FIN_CLI::success( 'Language activated.' );
 	}
 }
